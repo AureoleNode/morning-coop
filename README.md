@@ -1,44 +1,41 @@
 # 早安，鸡舍！ · Morning Coop
 
-一间慢节奏的像素鸡舍。撒一把谷子，听几声咕咕，把草地上的蛋捡进篮子。灵感来自一个早晨喂鸡、顺便放松片刻的故事。
+[进入圣克拉拉杏园](https://aureolenode.github.io/morning-coop/) · [硅谷鸡舍调研与设计笔记](./FIELDNOTES.md)
 
-## 开始玩
+一座可以喂鸡、种草和骑车送蛋的像素果园。打开链接即可玩，也可以双击本地 `index.html`。进度留在同一浏览器中，旧版的鸡、名字、篮子和日记会随存档沿用。
 
-双击 `index.html` 即可打开游戏。如果想用本地网页服务器运行，当前目录中的静态文件可以由任意静态服务器直接提供。
+## 第一次送蛋
 
-- 点小鸡跟它打招呼。领养时可以挑奶油白、焦糖棕或雾霭蓝，再给它取个名字。
-- 撒谷子加快下蛋。三只初始小鸡约在 24、39、54 秒后下第一颗蛋，领养的小鸡约需 32–42 秒。
-- 点草地上的蛋逐个捡，或用「收取鸡蛋」一起收。每只鸡会先保留一颗蛋，捡走后再开始下一轮。
-- 图鉴会记录奶油蛋、斑点蛋、翡翠蛋和晨光金蛋。三种鸡各有自己的普通蛋，都会偶尔下金蛋。
-- 存档留在当前浏览器里。关掉页面也能等鸡下蛋，重新打开就可以捡。
+撒一把谷子，等第一轮三颗蛋落进篮中。在「邻里骑行」里挑一站。每站需要两个颜色，每颗蛋只能送一次，所以第一次拜访得有所取舍。送达后可以领养新品种，翻开骑行手账能读到这一站的见闻。以后再去仍可带回种子。
 
-## 游戏数值
+| 目的地 | 礼盒 | 首访后开放领养 |
+| --- | --- | --- |
+| 杏园早餐桌 | 奶油蛋、斑点蛋各一颗 | 丝羽乌骨鸡，普通产蛋时有 14% 概率得到金蛋 |
+| 社区菜园 | 奶油蛋、翡翠蛋各一颗 | 黑铜马朗，基础产蛋间隔 56 秒 |
+| 林边木工坊 | 斑点蛋、翡翠蛋各一颗 | 银边波兰鸡，进食后等蛋剩余时间缩至约 35% |
 
-| 毛色 | 常规下蛋间隔 | 普通蛋 |
-| --- | ---: | --- |
-| 奶油白 | 64 秒 | 奶油蛋 |
-| 焦糖棕 | 74 秒 | 斑点蛋 |
-| 雾霭蓝 | 84 秒 | 翡翠蛋 |
+白来航、斑羽苏塞克斯和蓝色柯钦是初始鸡种。小院同时容纳八只，住满后可把指定的一只送去果园托养。领养窗口也可以接回托养的鸡。
 
-喂一次能饱 45 秒。喂食会把当前剩余时间缩短约 45%，吃饱时收蛋会把下一轮间隔缩短约 30%。每颗蛋有 7% 的机会是金蛋，连续 11 颗普通蛋后，下一颗必定是金蛋。鸡舍最多住 8 只鸡。
+## 果园试种畦
 
-## GitHub Pages
+只有一块地。三叶草 40 秒成熟，收割后让每只正在等蛋的鸡提前 15 秒。荞麦要等 90 秒，收割后下一颗新产的蛋必为金蛋。起步有一包种子，之后每送一盒蛋补一包。作物会等你回来采收，鸡窝也会各自留一颗蛋。
 
-项目由静态 HTML、CSS、JavaScript 和 PNG 组成，可以直接部署到 GitHub Pages。推送后，在仓库的 **Settings → Pages** 中选择 **Deploy from a branch → main → / (root)**。所有游戏资源都使用相对路径。
+## 运行与美术
 
-## 美术
+静态 HTML、CSS 和 JavaScript，无构建依赖。GitHub Pages 使用 `main` 根目录。果园全景、六只鸡的独立立绘和植物标本采用内置 ImageGen 生成，[游戏素材](./assets/) 随项目分发。
 
-小院背景、小鸡与鸡蛋使用内置图像生成工具制作。图片保存在 [assets](./assets/) 中，鸡和蛋的像素图有独立透明底。
+<details><summary>本版美术提示词</summary>
 
-<details>
-<summary>查看图像生成提示词</summary>
+**杏园晨景**
 
-**小院背景**
+> Original high-end indie game environment panorama, 2.4:1 very wide. Santa Clara Valley apricot orchard at luminous misty dawn, 1910 California Arts and Crafts estate. Fine-grained high-resolution pixel illustration with jewel-like foliage and exquisitely detailed timber, curated antique lithograph palette (celadon, ochre gold, deep eucalyptus and smoky teal). Looking gently down across a sunlit meadow with short warm grassy lawn occupying bottom 42% for walking sprites, a beautiful dark redwood glazed Victorian chicken pavilion with copper hipped roof and nesting doors at far left third, dry stone walls, apricot boughs overhanging upper-left framing brilliant distant layered California hills, winding gravel orchard walk, tiny raised herb beds on right. Painterly atmospheric perspective, sophisticated soft low-angle shafts of light, no cartoon outlines. Level ground from x10 to95 at y65-94%. Panoramic composition; no UI no letters no birds no figures. Museum-quality detailed miniature landscape, subtle visible fine square pixels, not blurry or coarse. Full bleed.
 
-> Asset type: static panoramic environment background for an original cozy pixel-art browser chicken game. Render a 3:2 landscape image in authentic late-1990s 16-bit pixel art with very crisp square pixels and no gradients, like a carefully handcrafted game map. View: front-facing side view with slight top-down ground plane, idyllic early morning. Composition: large peach-orange circular rising sun at x 72% y 30%, pale buttery cream sky with peach horizontal cloud wisps, distant soft dusty mint green hills, dark desaturated pine green tree line, a small warm terracotta A-frame wooden chicken coop with ivory window/trim and dark open door at x 24% on the LEFT with its feet around y 69%, low rustic reddish picket fences behind, on either side; lower ~31% is FLAT open sage-green meadow with few tiny scattered yellow wildflowers, small tufts, and flat irregular ochre footpath from coop door to lower left and a small ochre patch low right. The center to right open meadow at y 63–90% must be mostly uncluttered for separately overlaid hen sprites. Extend scenery edge-to-edge. Editorial warm earthy palette, olive and forest greens with glowing apricot and warm beige, precise economical pixel clusters, charming cozy farming sim. Keep horizon y~62%, relatively little foreground texture, prioritize clean simple shapes. No characters or animals, no eggs, no lettering, no signage, no borders, no UI, no vignette, no antialiasing, no isometric tiled grid.
+**六只鸡**
 
-**小鸡和鸡蛋**
+> A game production sprite sheet of precisely SIX DIFFERENT individual adult hens, arranged in exact equal 3-column by 2-row uniform invisible grid on entirely transparent background, horizontal 3:2 image. Each hen centered and isolated in its own cell with 14% padding. All hens full body face right. Sophisticated fine detailed 64-bit pixel art with restrained earthy jewel colors, gentle dark outlines, small expressive eyes, elegant anatomically distinct handsome silhouettes, not chibi. TOP LEFT white leghorn with tall red comb, slender body, high cream tail. TOP CENTER chestnut speckled Sussex with white tipped brown patterned plumage. TOP RIGHT slate blue cochin, exceptionally round with abundant feathered feet. BOTTOM LEFT ivory Silkie hen with fluffy pompom crest dark face fluffy feet. BOTTOM CENTER black copper Marans hen with black iridescent body and copper ruff. BOTTOM RIGHT silver laced Polish hen with a magnificent large silver feather crest and black-and-white laced plumage. Same scale. Strong individuality of feather pattern, stance, crest, silhouette. No ground shadows, no background, no captions, no extra animals or accessories.
 
-> One raster sprite atlas for an original cozy morning chicken browser game, 3:2 landscape, 3 columns by precisely 2 rows, pure transparent background, consistent genuine 16-bit game pixel art with large perfectly crisp chunky square pixel clusters, simplified each character ~28x28 logical pixels and dark espresso colored pixel outlines. Exactly SIX isolated objects, one centered in each equal cell, a lot of invisible margin around each. TOP row left to right: round adorable white hen with cream shadows, round adorable cinnamon brown hen, round adorable dusky blue-gray hen. Each hen faces right, with a tiny friendly black eye and highlight, fiery red comb, honey-yellow beak, orange feet, short fanned tail pointing left, and one simple oval wing. Same hen pose, size, base silhouette for all three, no props or shadows on the ground. BOTTOM row left to right: one upright golden beige eggshell egg with bands of warm shading, one upright pinkish terracotta egg with 5 obvious darker speckles, one upright pale jade green egg with small white highlights. Egg sprites same silhouette and orientation, about 75 percent of the hen sprite height. No labels, no grid lines, no frames, no extra objects, no photographic detail, no smoothing or blur. Pixel color palette is warm ecru, peach, cinnamon, terracotta, muted jade green and slate blue. Alpha must be transparent around all six sprites.
+**植物标本**
+
+> A two-panel botanical specimen plate on uniform warm ivory paper, horizontal 3:2. Left half centered single bushy red clover botanical sprig with three-lobed green leaves, lavender-pink flower heads and fine roots. Right half centered single elegant flowering buckwheat stalk with white flowers, triangular sage green leaves and delicate ochre roots. Beautifully detailed 19th-century French botanical copperplate engraving with delicate watercolor, antique horticultural album. Two plants isolated in separate exactly equal halves with clear gap, clean ivory background, generous blank margins. No lettering, numbers, labels, borders, objects or lines separating halves.
 
 </details>

@@ -370,3 +370,85 @@ form > input { width: 100%; min-height: 44px; border: 1px solid #d9c7a8; border-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Orchard edition */
+:root { --ink:#263b32; --muted:#637066; --card:#f9f7ee; --paper:#edece1; --line:#cfcfbc; --green:#284b3d; }
+body { background:var(--paper); }
+.shell { width:min(94%,1380px); }
+.topbar { background:#172e26; border-bottom:1px solid #b3a77a; }
+.topbar-content { min-height:65px; }
+.brand { color:#f5ead0; font:italic 600 1.65rem Georgia,serif; }
+.brand-mark { background:#e5dfc8; border:1px solid #ae9a6a; border-radius:50%; }
+.header-tools .quiet-button { color:#ece9da; background:transparent; }
+.header-tools .quiet-button:hover { background:#344c40; }
+.header-tools .sound-button { border-color:#677463; }
+.game-layout { display:block; margin-top:22px; }
+.panel { background:var(--card); border-radius:3px; box-shadow:none; }
+.farm { background:#1d342b; color:#f3ead5; border:0; overflow:hidden; }
+.farm-head { min-height:40px; }
+.farm-head h2 { font:500 .95rem var(--serif); letter-spacing:.08em; }
+.farm-head .icon { color:#c9b88e; }
+.hen-count { background:transparent; border:0; color:#dedac4; }
+.scene { margin:0; border:0; border-radius:0; aspect-ratio:2.75; }
+.scenery { object-fit:cover; object-position:center 64%; }
+.scene::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg,#07170eca, transparent 47%); pointer-events:none; }
+.estate-title { position:absolute; left:4%; top:8%; z-index:1; color:#fff8e8; text-shadow:0 2px 12px #11221888; pointer-events:none; }
+.estate-title span { font:600 .75rem Georgia,serif; letter-spacing:.25em; color:#f3dfac; }
+.estate-title h1 { font:500 clamp(2.4rem,5vw,5rem)/1.24 var(--serif); margin:.22em 0 .12em; }
+.estate-title p { font:500 1rem var(--serif); letter-spacing:.16em; }
+.scene-weather { left:auto; right:16px; top:14px; background:#1a3029e8; color:#f6edd7; border:1px solid #c4ba91; border-radius:2px; }
+.scene-weather .icon { color:#d2b87d; }
+.hen-sprite img { image-rendering:auto; filter:drop-shadow(1px 2px 1px #2f291f66); }
+.hen-name { font-family:var(--serif); background:#223a2bd9; border-radius:2px; }
+.farm-controls { padding:14px 20px 0; gap:12px; }
+.action { box-shadow:none; border-radius:3px; }
+.farm-controls .action { min-height:43px; }
+.farm-controls .action-feed { color:#252c20; background:#d4be8e; border-color:#d4be8e; }
+.farm-controls .action-collect,.farm-controls .action-adopt { color:#ede7d6; border:1px solid #748375; background:#294237; }
+.farm-controls .action:hover { filter:brightness(1.12); }
+.farm-foot { color:#d6ddce; padding:10px 21px 14px; }
+.side-stack { display:grid; grid-template-columns:1.12fr 1fr .9fr; gap:16px; margin-top:20px; align-items:stretch; }
+.panel-head { border-bottom:1px solid #c4c5af; min-height:54px; }
+.farm-head { border:0; min-height:40px; }
+.panel-heading h2 { font-family:var(--serif); font-size:1.15rem; }
+.panel-heading .icon { color:#8e7547; }
+.work-area { padding:14px 18px 12px; }
+.work-area label,.work-area small { font-size:.82rem; color:var(--muted); }
+select { background:#f8f7ed; color:var(--ink); border:1px solid #babcaa; border-radius:3px; min-height:36px; padding:4px 10px; font:inherit; max-width:100%; }
+.work-area select { margin-left:8px; }
+.invitation,.plant-plate { display:flex; align-items:center; gap:18px; min-height:110px; margin:10px 0; border-block:1px solid #dddecc; }
+.invitation img { width:32%; height:94px; object-fit:contain; }
+.invitation h3 { font:600 1.2rem var(--serif); margin:3px 0; }
+.invitation small { color:#77603d; font:italic 1rem Georgia,serif; }
+.work-area p { font-size:.875rem; }
+.work-area .action { margin-top:8px; min-height:38px; width:100%; }
+.work-area [role=status]:not(:empty) { margin-top:5px; }
+#plant-image { flex:none; width:80px; height:106px; background:url('./assets/herbarium.jpg') left center/200% 100% no-repeat; mix-blend-mode:multiply; }
+#plant-image[data-crop=buckwheat] { background-position:right; }
+.egg-grid { margin-top:12px; }
+.egg-card { min-height:90px; border-radius:2px; }
+.egg-card strong { font-family:var(--serif); }
+.diary { grid-column:1/-1; }
+.diary .journal { min-height:0; padding-top:11px; }
+.footer a { color:var(--muted); }
+.breed-option { border-radius:2px; background:#f1efdf; }
+.breed-option img { width:68px;height:66px; image-rendering:auto; }
+.breed-option:has(input:disabled) { background:#e5e6db; cursor:default; }
+.breed-hint { font-size:.72rem; font-weight:400; color:#5c6252; }
+#swap-fields,#return-fields { margin-bottom:10px; }
+#swap-fields label,#return-fields label { display:block; }
+@media(max-width:900px) { .side-stack { grid-template-columns:1fr 1fr; } .diary {grid-column:auto;} .scene {aspect-ratio:2.15;} }
+@media(max-width:600px) {
+ .shell { width:calc(100% - 20px); } .game-layout {margin-top:10px;}
+ .scene {aspect-ratio:1.22;} .scenery {object-position:33% center;}
+ .side-stack {grid-template-columns:1fr; gap:10px;margin-top:10px;}
+ .estate-title {left:5%;top:8%;} .estate-title span {font-size:.64rem;}
+ .farm-controls {gap:5px;padding:9px 8px 0;} .farm-foot {padding:9px;}
+ .scene-weather {right:8px;top:8px;} .work-area {padding:12px 15px;}
+ .brand {font-size:1.36rem;} .estate-title p {font-size:.9rem;}
+}
+
+.passport-pages {margin-top:10px;color:var(--muted);font-size:.85rem;}
+.passport-pages summary {cursor:pointer;}
+.passport-pages ol {padding-left:1.4em;}
+.passport-pages li {margin:8px 0;}

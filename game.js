@@ -5,9 +5,21 @@
   const MAX_HENS = 8;
   const FEED_DURATION = 45 * SECOND;
   const BREEDS = {
-    white: { label: '奶油白', egg: 'cream', seconds: 64 },
-    brown: { label: '焦糖棕', egg: 'speckled', seconds: 74 },
-    blue: { label: '雾霭蓝', egg: 'jade', seconds: 84 },
+    white: { label: '白来航', egg: 'cream', seconds: 64 },
+    brown: { label: '斑羽苏塞克斯', egg: 'speckled', seconds: 74 },
+    blue: { label: '蓝色柯钦', egg: 'jade', seconds: 84 },
+    silkie: { label: '丝羽乌骨鸡', egg: 'cream', seconds: 72 },
+    marans: { label: '黑铜马朗', egg: 'speckled', seconds: 56 },
+    polish: { label: '银边波兰鸡', egg: 'jade', seconds: 78 },
+  };
+  const ROUTES = {
+    orchard: { name: '杏园早餐桌', place: 'Palo Alto', memory: '自行车靠在杏树旁。主人留了一格空蛋盒，让两个孩子各挑一颗蛋，再把空盒带回家。', needs: { cream: 1, speckled: 1 }, breed: 'silkie', specialty: '绒球冠羽，金蛋概率 14%' },
+    garden: { name: '社区菜园', place: 'Santa Clara', memory: '菜畦和鸡舍共用一扇矮门。今天轮值的园丁把种子折进纸包，铅笔写下播种的日子。', needs: { cream: 1, jade: 1 }, breed: 'marans', specialty: '铜颈墨羽，每 56 秒产蛋' },
+    cottage: { name: '林边木工坊', place: 'Menlo Park', memory: '木匠推开镶旧玻璃的巢箱门。晨光落在银边冠羽上，啄木声从后院的工作台传来。', needs: { speckled: 1, jade: 1 }, breed: 'polish', specialty: '银边高冠，进食后剩余时间缩至 35%' },
+  };
+  const CROPS = {
+    clover: { name: '三叶草', seconds: 40, reward: '草地觅食，每只正在等蛋的鸡提早 15 秒' },
+    buckwheat: { name: '荞麦', seconds: 90, reward: '下一颗新产的蛋必为金蛋' },
   };
   const EGGS = {
     cream: { label: '奶油蛋', description: '暖白色的蛋壳', sprite: 'cream' },
@@ -23,6 +35,9 @@
   function newGame(now = Date.now()) {
     return {
       version: 1,
+      visits: { orchard: 0, garden: 0, cottage: 0 }, reserve: [],
+      seeds: 1, plot: null, goldenHarvest: 0,
+      given: { cream: 0, speckled: 0, jade: 0, gold: 0 },
       startedAt: now,
       nextId: 4,
       dryStreak: 0,
@@ -46,7 +61,8 @@
       .filter(hen => !hen.egg && hen.nextAt <= now)
       .sort((a, b) => a.nextAt - b.nextAt || a.id - b.id);
     for (const hen of due) {
-      const lucky = state.dryStreak >= 11 || random() < 0.07;
+      const lucky = state.goldenHarvest > 0 || state.dryStreak >= 11 || random() < (hen.breed === 'silkie' ? 0.14 : 0.07);
+      if (state.goldenHarvest > 0) state.goldenHarvest--;
       hen.egg = lucky ? 'gold' : BREEDS[hen.breed].egg;
       state.dryStreak = lucky ? 0 : state.dryStreak + 1;
     }
@@ -59,7 +75,8 @@
     for (const hen of hungry) {
       hen.fedUntil = now + FEED_DURATION;
       if (!hen.egg) {
-        hen.nextAt = Math.min(hen.nextAt, now + Math.max(4 * SECOND, (hen.nextAt - now) * 0.55));
+        const fraction = hen.breed === 'polish' ? 0.35 : 0.55;
+        hen.nextAt = Math.min(hen.nextAt, now + Math.max(4 * SECOND, (hen.nextAt - now) * fraction));
       }
     }
     if (hungry.length) note(state, now, 'feed', `给 ${hungry.length} 只小鸡撒了一把谷子。`);
@@ -85,13 +102,58 @@
     return { count: 0, kinds: '' };
   }
 
-  function adopt(state, now, name, breed) {
+  function unlocked(state, breed) {
+    const entry = Object.entries(ROUTES).find(([, route]) => route.breed === breed);
+    return !entry || state.visits[entry[0]] > 0;
+  }
+
+  function adopt(state, now, name, breed, swapId, returnId) {
     const cleanName = String(name).trim().slice(0, 12);
-    if (state.hens.length >= MAX_HENS || !Object.hasOwn(BREEDS, breed) || !cleanName) return null;
-    const hen = makeHen(state.nextId++, cleanName, breed, now + (BREEDS[breed].seconds / 2) * SECOND);
-    state.hens.push(hen);
+    const returning = state.reserve.find(hen => hen.id === returnId);
+    if (!returning && (!Object.hasOwn(BREEDS, breed) || !cleanName || !unlocked(state, breed))) return null;
+    const slot = state.hens.findIndex(hen => hen.id === swapId);
+    if (state.hens.length >= MAX_HENS && slot < 0) return null;
+    const hen = returning || makeHen(state.nextId++, cleanName, breed, now + (BREEDS[breed].seconds / 2) * SECOND);
+    if (returning) state.reserve.splice(state.reserve.indexOf(returning), 1);
+    if (slot >= 0) state.reserve.push(...state.hens.splice(slot, 1, hen));
+    else state.hens.push(hen);
     note(state, now, 'home', `${hen.name}搬进了小院。`);
     return hen;
+  }
+
+  function visit(state, now, key) {
+    const route = ROUTES[key];
+    if (!route) return false;
+    const cost = Object.entries(route.needs);
+    if (cost.some(([egg, n]) => state.eggs[egg] < n)) return false;
+    for (const [egg, n] of cost) {
+      state.eggs[egg] -= n;
+      state.given[egg] += n;
+    }
+    state.visits[key]++;
+    state.seeds++;
+    note(state, now, 'home', `骑车到${route.name}送了一盒蛋，带回一包种子。`);
+    return true;
+  }
+
+  function tend(state, now, crop) {
+    if (!Object.hasOwn(CROPS, crop)) return false;
+    if (!state.plot) {
+      if (state.seeds < 1) return false;
+      state.seeds--;
+      state.plot = { crop, ready: now + CROPS[crop].seconds * SECOND };
+      note(state, now, 'feed', `播下了一畦${CROPS[crop].name}。`);
+      return true;
+    }
+    if (state.plot.ready > now || state.plot.crop !== crop) return false;
+    advance(state, now);
+    if (crop === 'buckwheat') state.goldenHarvest++;
+    else for (const hen of state.hens) {
+      if (!hen.egg) hen.nextAt = Math.max(now, hen.nextAt - 15 * SECOND);
+    }
+    state.plot = null;
+    note(state, now, 'feed', `收获${CROPS[crop].name}，已给鸡群加餐。`);
+    return true;
   }
 
   function dayNumber(startedAt, now) {
@@ -114,11 +176,17 @@
           (hen.egg !== null && !Object.hasOwn(EGGS, hen.egg)))) return null;
       if (Object.keys(EGGS).some(egg => !Number.isInteger(state.eggs[egg]) || state.eggs[egg] < 0)) return null;
       if (state.journal.some(entry => !entry || !Number.isFinite(entry.stamp) || typeof entry.text !== 'string')) return null;
+      state.visits ??= { orchard: 0, garden: 0, cottage: 0 };
+      state.given ??= { cream: 0, speckled: 0, jade: 0, gold: 0 };
+      state.reserve ??= [];
+      state.seeds ??= 1;
+      state.plot ??= null;
+      state.goldenHarvest ??= 0;
       return state;
     } catch {
       return null;
     }
   }
 
-  globalThis.CoopGame = { MAX_HENS, BREEDS, EGGS, newGame, advance, feed, collect, adopt, dayNumber, read };
+  globalThis.CoopGame = { MAX_HENS, BREEDS, EGGS, ROUTES, CROPS, unlocked, visit, tend, newGame, advance, feed, collect, adopt, dayNumber, read };
 })();

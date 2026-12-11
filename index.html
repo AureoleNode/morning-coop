@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#faf5e9">
   <meta name="description" content="一间慢节奏的像素鸡舍。撒一把谷子，等小鸡下蛋，把好看的鸡蛋收进图鉴。">
   <title>早安，鸡舍！ · Morning Coop</title>
-  <link rel="icon" type="image/png" href="./assets/hen-white.png">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./game.js" defer></script>
-  <script src="./app.js" defer></script>
+  <link rel="icon" type="image/png" href="./assets/orchard-white.png">
+  <link rel="stylesheet" href="./style.css?v=orchard2">
+  <script src="./game.js?v=orchard2" defer></script>
+  <script src="./app.js?v=orchard2" defer></script>
 </head>
 <body>
   <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,7 +30,7 @@
   <header class="topbar">
     <div class="shell topbar-content">
       <a class="brand" href="./index.html" aria-label="晨间鸡舍首页">
-        <span class="brand-mark"><img src="./assets/hen-white.png" alt="" width="33" height="34"></span>
+        <span class="brand-mark"><img src="./assets/orchard-white.png" alt="" width="33" height="34"></span>
         <span>Morning Coop</span>
       </a>
       <nav class="header-tools" aria-label="游戏选项">
@@ -41,23 +41,16 @@
   </header>
 
   <main class="shell">
-    <section class="welcome" aria-labelledby="title">
-      <div>
-        <h1 id="title">早安，鸡舍<span>！</span></h1>
-        <p>撒一把谷子，听几声咕咕。今天也慢慢开始。</p>
-      </div>
-      <div class="day-stamp"><svg class="icon"><use href="#i-sun"/></svg><span id="day-label">第 1 天</span></div>
-    </section>
-
     <div class="game-layout">
       <section class="panel farm" aria-labelledby="yard-title">
         <header class="panel-head farm-head">
-          <div class="panel-heading"><svg class="icon"><use href="#i-house"/></svg><h2 id="yard-title">放养小院</h2></div>
-          <span class="hen-count"><img src="./assets/hen-white.png" alt="" width="19" height="19"><span id="hen-count">3 / 8 只鸡</span></span>
+          <div class="panel-heading"><svg class="icon"><use href="#i-house"/></svg><h2 id="yard-title">杏园鸡舍</h2></div>
+          <span class="hen-count"><img src="./assets/orchard-white.png" alt="" width="19" height="19"><span id="hen-count">3 / 8 只鸡</span></span>
         </header>
         <div class="scene" id="scene" aria-label="放养小院里的小鸡">
-          <img class="scenery" src="./assets/sunrise.png" alt="" draggable="false" fetchpriority="high">
-          <span class="scene-weather"><svg class="icon"><use href="#i-sun"/></svg> 晴朗</span>
+          <img class="scenery" src="./assets/orchard.jpg" alt="" draggable="false" fetchpriority="high">
+          <div class="estate-title"><span lang="en">SANTA CLARA VALLEY</span><h1>早安，鸡舍！</h1><p>杏园 · 清晨放养</p></div>
+          <span class="scene-weather"><svg class="icon"><use href="#i-sun"/></svg><span id="day-label">第 1 天</span></span>
           <div id="flock" class="flock"></div>
           <div id="yard-eggs" class="yard-eggs"></div>
           <div id="effects" class="effects" aria-hidden="true"></div>
@@ -69,11 +62,22 @@
         </div>
         <div class="farm-foot">
           <p class="next-egg"><svg class="icon"><use href="#i-clock"/></svg><span id="next-egg">正在准备第一个鸡窝</span></p>
-          <p class="stage-tip" id="stage-tip" role="status">点点小鸡，和它打个招呼。</p>
+          <p class="stage-tip" id="stage-tip" role="status">攒齐两色蛋，就能骑车去邻家。</p>
         </div>
       </section>
 
       <aside class="side-stack" aria-label="鸡舍手账">
+        <section class="panel tour" aria-labelledby="tour-title">
+          <header class="panel-head"><div class="panel-heading"><svg class="icon"><use href="#i-basket"/></svg><h2 id="tour-title">邻里骑行</h2></div><span id="passport" class="discovery-count"></span></header>
+          <div class="work-area"><label for="destination">拜访哪一站</label><select id="destination"></select>
+          <div class="invitation"><img id="guest-portrait" alt=""><div><small id="guest-place"></small><h3 id="guest-name"></h3><p id="guest-skill"></p></div></div>
+          <p id="packing"></p><button type="button" class="action action-feed" id="visit">装盒出发</button><p id="visit-note" role="status"></p><details class="passport-pages"><summary>翻开骑行手账</summary><ol id="route-pages"></ol></details></div>
+        </section>
+        <section class="panel garden" aria-labelledby="garden-title"><header class="panel-head"><div class="panel-heading"><svg class="icon"><use href="#i-feed"/></svg><h2 id="garden-title">果园试种畦</h2></div><span id="seeds" class="discovery-count"></span></header>
+          <div class="work-area"><label for="crop">选择种子</label><select id="crop"></select>
+          <div class="plant-plate"><div id="plant-image" aria-hidden="true"></div><p id="crop-benefit"></p></div>
+          <p id="crop-progress"></p><button type="button" class="action action-collect" id="tend">播种</button><p id="garden-note" role="status"></p></div>
+        </section>
         <section class="panel collection" aria-labelledby="collection-title">
           <header class="panel-head">
             <div class="panel-heading"><svg class="icon"><use href="#i-basket"/></svg><h2 id="collection-title">鸡蛋图鉴</h2></div>
@@ -90,7 +94,7 @@
         </section>
       </aside>
     </div>
-    <footer class="footer"><svg class="icon"><use href="#i-heart"/></svg><span>给忙碌的早晨留一点空地。</span><span class="save-indicator" id="save-indicator">进度自动保存</span></footer>
+    <footer class="footer"><svg class="icon"><use href="#i-heart"/></svg><a href="https://github.com/AureoleNode/morning-coop/blob/main/FIELDNOTES.md" target="_blank" rel="noopener">硅谷鸡舍田野笔记</a><span class="save-indicator" id="save-indicator">进度自动保存</span></footer>
   </main>
 
   <dialog id="adopt-dialog" aria-labelledby="adopt-title">
@@ -103,6 +107,8 @@
         <legend>选一只喜欢的小鸡</legend>
         <div class="breed-list" id="breed-list"></div>
       </fieldset>
+      <div id="swap-fields" hidden><label for="swap-hen">小院已满，选一只去果园托养</label><select id="swap-hen"></select></div>
+      <div id="return-fields" hidden><label for="return-hen">从果园接回，或领养新鸡</label><select id="return-hen"></select></div>
       <label for="hen-name">给它取个名字</label>
       <input id="hen-name" name="name" type="text" maxlength="12" required autocomplete="off">
       <div class="dialog-actions">
@@ -121,9 +127,9 @@
       <ol class="help-list">
         <li><strong>撒谷子。</strong>小鸡吃饱后会更快下蛋，约 45 秒后可以再喂。</li>
         <li><strong>捡鸡蛋。</strong>点草地上的蛋可以单捡，也可以一次收走所有蛋。每只鸡会保留一颗蛋，等你回来捡。</li>
-        <li><strong>添个新伙伴。</strong>领养时可以选毛色和名字，小院最多住 8 只鸡。三种鸡各会下不同的蛋，也都有机会下金蛋。</li>
-      </ol>
-      <p class="help-save">进度保存在这个浏览器里。关掉页面也可以等鸡下蛋。</p>
+        <li><strong>添个新伙伴。</strong>领养时可以选毛色和名字，小院最多住 8 只鸡。三站邻里骑行各解锁一个新品种。小院住满时可以轮换托养，名字和鸡蛋都会保留。</li>
+      <li><strong>去邻居家。</strong>选一站，备齐两颗指定颜色的蛋。首次送达解锁该站鸡种，每次都能带回一包种子。</li><li><strong>种一畦草。</strong>三叶草 40 秒成熟，收割后缩短等待。荞麦 90 秒成熟，收获后下一颗新产的蛋是金蛋。</li></ol>
+      <p class="help-save">基础饲料与清水由鸡舍供应。蛋色和产蛋时间为游戏设定。进度保存在这个浏览器里。关掉页面也可以等鸡下蛋。</p>
       <div class="dialog-actions">
         <button class="action action-feed" type="button" data-close>回小院</button>
       </div>

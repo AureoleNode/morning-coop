@@ -19,6 +19,7 @@
   let state = game.read(load(saveKey)) || game.newGame();
   let audioContext;
   let lastJournal = '';
+  let lastPassport = '';
 
   function load(key) {
     try {
@@ -55,7 +56,7 @@
 
   function sprite(type, name) {
     const img = element('img');
-    img.src = `./assets/${type}-${name}.png`;
+    img.src = `./assets/${type === 'hen' ? 'orchard' : type}-${name}.png`;
     img.alt = '';
     img.draggable = false;
     return img;
@@ -83,7 +84,10 @@
       input.name = 'breed';
       input.value = breed;
       input.defaultChecked = index === 0;
-      label.append(input, sprite('hen', breed), element('span', '', info.label));
+      const route = Object.values(game.ROUTES).find(route => route.breed === breed);
+      const hint = route ? `拜访${route.name}解锁` : '可领养';
+      label.title = route?.specialty || game.EGGS[info.egg].label;
+      label.append(input, sprite('hen', breed), element('span', '', info.label), element('small', 'breed-hint', hint));
       $('breed-list').append(label);
     }
   }
@@ -154,20 +158,22 @@
     const ready = state.hens.filter(hen => hen.egg).length;
     const soonest = Math.min(...state.hens.filter(hen => !hen.egg).map(hen => hen.nextAt));
     const total = Object.values(state.eggs).reduce((sum, count) => sum + count, 0);
-    const found = Object.values(state.eggs).filter(Boolean).length;
+    const found = Object.keys(state.eggs).filter(type => state.eggs[type] + state.given[type] > 0).length;
     $('day-label').textContent = `第 ${game.dayNumber(state.startedAt, now)} 天`;
     $('hen-count').textContent = `${state.hens.length} / ${game.MAX_HENS} 只鸡`;
     $('nest-count').textContent = ready;
     $('nest-count').hidden = ready === 0;
-    $('adopt-button').disabled = state.hens.length >= game.MAX_HENS;
+    $('adopt-button').querySelector('span').textContent = state.hens.length >= game.MAX_HENS ? '轮换小鸡' : '领养小鸡';
     $('next-egg').textContent = ready ? `有 ${ready} 颗蛋等你捡` : `下颗蛋约 ${Math.max(0, Math.ceil((soonest - now) / 1000))} 秒`;
     $('total-eggs').textContent = total;
     $('discovery-count').textContent = `${found} / ${cards.size} 已发现`;
     for (const [type, { card, count }] of cards) {
-      card.classList.toggle('found', state.eggs[type] > 0);
-      count.textContent = state.eggs[type] ? `已收集 × ${state.eggs[type]}` : '待发现';
+      const seen = state.eggs[type] + state.given[type] > 0;
+      card.classList.toggle('found', seen);
+      count.textContent = seen ? `篮中 × ${state.eggs[type]}` : '待发现';
     }
     renderHens();
+    renderOrchard(now);
 
     const journal = JSON.stringify(state.journal);
     if (journal !== lastJournal) {
@@ -289,6 +295,17 @@
   $('help-button').addEventListener('click', () => $('help-dialog').showModal());
   $('adopt-button').addEventListener('click', () => {
     $('adopt-form').reset();
+    sync(Date.now());
+    for (const input of document.querySelectorAll('input[name="breed"]')) {
+      input.disabled = !game.unlocked(state, input.value);
+      if (!input.disabled) input.closest('label').querySelector('small').textContent = '可领养';
+    }
+    $('swap-fields').hidden = state.hens.length < game.MAX_HENS;
+    $('swap-hen').replaceChildren(...state.hens.map(hen => new Option(hen.name, hen.id)));
+    $('return-fields').hidden = !state.reserve.length;
+    $('return-hen').replaceChildren(new Option('领养新鸡', ''), ...state.reserve.map(hen => new Option(hen.name, hen.id)));
+    nameInput.required = true;
+    nameInput.disabled = false;
     nameInput.setCustomValidity('');
     adoptDialog.showModal();
     nameInput.focus();
@@ -298,14 +315,10 @@
     event.preventDefault();
     const now = Date.now();
     sync(now);
-    if (state.hens.length === game.MAX_HENS) {
-      adoptDialog.close();
-      showTip('小院已经住满啦。');
-      render(now);
-      return;
-    }
     const form = new FormData(event.currentTarget);
-    const hen = game.adopt(state, now, form.get('name'), form.get('breed'));
+    const hen = game.adopt(state, now, form.get('name') || '', form.get('breed'),
+      state.hens.length >= game.MAX_HENS ? Number($('swap-hen').value) : undefined,
+      Number($('return-hen').value));
     if (!hen) {
       nameInput.setCustomValidity('给小鸡取一个名字吧。');
       nameInput.reportValidity();
@@ -329,6 +342,77 @@
     sync(now);
     render(now);
   }
+
+  $('return-hen').addEventListener('change', () => {
+    nameInput.disabled = Boolean($('return-hen').value);
+    nameInput.required = !nameInput.disabled;
+    $('breed-list').closest('fieldset').disabled = nameInput.disabled;
+  });
+  $('adopt-button').addEventListener('click', () => { $('breed-list').closest('fieldset').disabled = false; });
+
+  function renderOrchard(now) {
+    const key = $('destination').value;
+    const route = game.ROUTES[key];
+    const needs = Object.entries(route.needs);
+    const stamps = Object.values(state.visits).filter(Boolean).length;
+    $('passport').textContent = `${stamps} / 3 站已访`;
+    const passport = JSON.stringify(state.visits);
+    if (passport !== lastPassport) {
+      const pages = Object.entries(game.ROUTES).map(([id, stop]) => {
+        const row = element('li');
+        row.append(element('strong', '', stop.name), element('p', '', state.visits[id] ? stop.memory : '送出第一盒蛋后记下这一站。'));
+        return row;
+      });
+      $('route-pages').replaceChildren(...pages);
+      lastPassport = passport;
+    }
+    $('guest-place').textContent = route.place;
+    $('guest-name').textContent = game.BREEDS[route.breed].label;
+    $('guest-skill').textContent = route.specialty;
+    const portrait = './assets/orchard-' + route.breed + '.png';
+    if ($('guest-portrait').getAttribute('src') !== portrait) $('guest-portrait').src = portrait;
+    $('packing').textContent = needs.map(([egg, n]) => `${game.EGGS[egg].label} ${Math.min(n,state.eggs[egg])}/${n}`).join('　');
+    $('visit').disabled = needs.some(([egg,n]) => state.eggs[egg] < n);
+    $('visit').textContent = state.visits[key] ? '再送一盒 · 带回种子' : '送蛋 · 解锁此鸡种';
+    $('seeds').textContent = `种子 ${state.seeds} 包`;
+    if (state.plot) $('crop').value = state.plot.crop;
+    $('crop').disabled = Boolean(state.plot);
+    const crop = game.CROPS[$('crop').value];
+    $('plant-image').dataset.crop = $('crop').value;
+    $('crop-benefit').textContent = crop.reward;
+    const seconds = state.plot ? Math.max(0,Math.ceil((state.plot.ready-now)/1000)) : 0;
+    $('crop-progress').textContent = state.plot ? (seconds ? `距成熟 ${seconds} 秒` : '已经成熟，可以采收') : `生长期 ${crop.seconds} 秒 · 每次一包种子`;
+    $('tend').disabled = state.plot ? seconds > 0 : !state.seeds;
+    $('tend').textContent = state.plot ? '收割加餐' : '播下一畦';
+  }
+
+  for (const [key, route] of Object.entries(game.ROUTES)) $('destination').add(new Option(route.name, key));
+  for (const [key, crop] of Object.entries(game.CROPS)) $('crop').add(new Option(crop.name, key));
+  $('destination').onchange = () => { $('visit-note').textContent = ''; renderOrchard(Date.now()); };
+  $('crop').onchange = () => { $('garden-note').textContent = ''; renderOrchard(Date.now()); };
+  $('visit').onclick = () => {
+    const now = Date.now();
+    sync(now);
+    const key = $('destination').value;
+    const first = !state.visits[key];
+    if (game.visit(state, now, key)) {
+      save();
+      const breed = game.BREEDS[game.ROUTES[key].breed].label;
+      $('visit-note').textContent = first ? `收到一包种子。${breed}已可领养。` : '回访完成，带回一包种子。';
+      chirp('collect');
+    }
+    render(now);
+  };
+  $('tend').onclick = () => {
+    const now = Date.now();
+    sync(now);
+    const harvesting = Boolean(state.plot);
+    if (game.tend(state, now, $('crop').value)) {
+      save();
+      $('garden-note').textContent = harvesting ? '收获已送到鸡舍。' : '种子入土，离开后也会生长。';
+    }
+    render(now);
+  };
 
   buildEggCards();
   buildBreedOptions();
