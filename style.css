@@ -452,3 +452,55 @@ select { background:#f8f7ed; color:var(--ink); border:1px solid #babcaa; border-
 .passport-pages summary {cursor:pointer;}
 .passport-pages ol {padding-left:1.4em;}
 .passport-pages li {margin:8px 0;}
+
+/* Dawn observation terminal */
+:root { --ink:#e3eae5; --muted:#a7b8b2; --card:#17282a; --paper:#101c23; --line:#394b4c; --green:#285750; }
+body {background:linear-gradient(125deg,#101c23,#14282a 65%,#1b202b);}
+.topbar,.farm {background:#101e25;}
+.brand {font:650 1.55rem/1.1 Consolas,monospace;letter-spacing:.075em;color:#b6f5dd;}
+.topbar {border-color:#3e6961;} .brand-mark {background:#cadfd3;border-color:#76b7ac;}
+.farm {border:1px solid #49716a;}
+.farm-head {background:linear-gradient(90deg,#16282d,#1c3938);}
+.farm-head h2,.farm-head .icon {color:#b6e9d8;}
+.scene::after {background:linear-gradient(103deg,#07131db8,transparent 52%);}
+.estate-title span,.scene-weather {font-family:Consolas,monospace;}
+.estate-title span {color:#b6fae1;} .estate-title p {color:#e2f7ec;}
+.scene-weather {background:#14292ee0;color:#c6f6e8;border-color:#74b8ac;}
+.farm-controls .action-feed {background:#a4dfc9;border-color:#a4dfc9;}
+.farm-controls .action-adopt,.farm-controls .action-collect {background:#22373d;border-color:#537575;}
+.panel-head {border-color:#354a47;} .panel-heading .icon {color:#9bcbb7;}
+.work-area select,dialog select {background:#1b3033;border-color:#59716c;color:#e4ede9;}
+.work-area p,.work-area label,.discovery-count,.passport-pages {color:#c2cec7;}
+.invitation,.plant-plate {border-color:#384d49;}
+.invitation small {color:#e9c694;}
+#plant-image {mix-blend-mode:normal;border-radius:2px;}
+.egg-card,.breed-option,dialog input,.action-collect,.action-adopt {color:#293a31;}
+.egg-tally,.breed-hint {color:#52644f;} .basket-total strong {color:#bae5c8;}
+.help-save,.journal time,.footer a {color:#adc5bb;}
+.footer .icon {color:#bba7b4;}
+.hen-sprite {animation:none;}
+.hen-sprite img {position:absolute;inset:0;object-position:bottom;}
+.hen-sprite img.lowered {opacity:0;height:80%;top:auto;bottom:0;width:108%;left:-4%;}
+.hen-spot[data-motion="walking"] .hen-sprite img:first-child {animation:stride .42s ease-in-out infinite alternate var(--idle-delay);}
+@keyframes stride {from{transform:scaleX(var(--facing)) rotate(-2deg);}to{transform:translateY(-2px) scaleX(var(--facing)) rotate(2deg);}}
+.hen-spot[data-motion="pecking"] .hen-sprite img:first-child {animation:look-up 1.05s steps(1) infinite var(--idle-delay);}
+.hen-spot[data-motion="pecking"] .hen-sprite img.lowered {animation:beak-down 1.05s steps(1) infinite var(--idle-delay);}
+@keyframes look-up {0%,72%{opacity:1;}30%{opacity:0;}}
+@keyframes beak-down {0%,72%{opacity:0;}30%{opacity:1;}}
+.egg-spot .egg-on-grass,.egg-spot.near-edge .egg-on-grass {left:50%;transform:translateX(-50%);bottom:-12%;}
+#grain-layer {position:absolute;inset:0;z-index:1;pointer-events:none;}
+#grain-layer i {position:absolute;width:4px;height:3px;background:#f5cd71;box-shadow:1px 1px #7d5629;border-radius:60%;animation:grain-drop .38s ease-out both;}
+@keyframes grain-drop {from{transform:translate(-9px,-42px);opacity:.2;}to{transform:none;opacity:1;}}
+@media(max-width:600px){.scenery{object-position:51% center;}.brand{font-size:1.16rem;}}
+.hen-sprite .stride-frame {opacity:0;}
+.hen-spot[data-motion="walking"] .hen-sprite img:first-child {animation:step-stand .58s steps(1) infinite var(--idle-delay);}
+.hen-spot[data-motion="walking"] .stride-frame {animation:step-forward .58s steps(1) infinite var(--idle-delay);}
+@keyframes step-stand {0%{opacity:1;}50%{opacity:0;}}
+@keyframes step-forward {0%{opacity:0;}50%{opacity:1;translate:0 -1px;}}
+.watching .side-stack,.watching .footer,.watching .estate-title,.watching .hen-name,.watching .farm-foot,.watching .farm-head {display:none;}
+.watching .scene {aspect-ratio:auto;height:min(72svh,57vw);}
+.watching .farm-controls {padding-bottom:14px;}
+.watching .farm-controls button:not(#feed-button){display:none;}
+.watching .farm-controls {display:flex;justify-content:center;}
+.watching #feed-button {min-width:170px;}
+@media(max-width:600px){.watching .scene {height:min(68svh,110vw);} .topbar-content{gap:4px;} .header-tools{gap:1px;} }

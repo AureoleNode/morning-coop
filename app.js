@@ -12,6 +12,7 @@
   ];
   const journalIcons = { home: 'house', feed: 'feed', egg: 'basket' };
   const hens = new Map();
+  const flock = createFlock($('grain-layer'));
   const cards = new Map();
   const nameInput = $('hen-name');
   const adoptDialog = $('adopt-dialog');
@@ -56,7 +57,8 @@
 
   function sprite(type, name) {
     const img = element('img');
-    img.src = `./assets/${type === 'hen' ? 'orchard' : type}-${name}.png`;
+    img.src = type === 'hen' && name === 'blue' ? './assets/blueberry.png' :
+      `./assets/${type === 'hen' ? 'orchard' : type}-${name}.png`;
     img.alt = '';
     img.draggable = false;
     return img;
@@ -110,24 +112,48 @@
     button.type = 'button';
     button.setAttribute('aria-label', `和${hen.name}打招呼`);
     button.append(sprite('hen', hen.breed));
+    const stride = sprite('walk', hen.breed);
+    stride.className = 'stride-frame';
+    button.append(stride);
+    const lowered = sprite('peck', hen.breed);
+    lowered.className = 'lowered';
+    button.append(lowered);
+    const bird = flock.add(hen.id, spot, x, y);
     button.addEventListener('click', () => {
       const currentHen = state.hens.find(item => item.id === hen.id);
       if (!currentHen) return;
       animateHen(spot, 'greet');
-      effect('♥', x, y - 19);
+      effect('♥', bird.x, bird.y - 14);
       showTip(currentHen.egg ? `${hen.name}有一颗蛋等你来捡。` : `${hen.name}咕咕叫了两声。`);
       chirp('hello');
     });
     spot.append(element('span', 'hen-shadow'), button, name);
     $('flock').append(spot);
     $('yard-eggs').append(eggSpot);
-    return { spot, eggSpot, button, eggType: null, eggButton: null };
+    return { spot, eggSpot, button, bird, eggType: null, eggButton: null };
+  }
+
+  function placeEgg(view) {
+    const area = $('scene').getBoundingClientRect();
+    const occupied = [...hens.values()].filter(other => other !== view && other.eggButton);
+    const points = [{ x: view.bird.x, y: view.bird.y }];
+    for (let y = 76; y <= 92; y += 4) {
+      for (let x = 6; x <= 94; x += 4) points.push({ x, y });
+    }
+    const distance = (a, b) => Math.hypot((a.x-b.x)*area.width/100, (a.y-b.y)*area.height/100);
+    points.sort((a,b) => distance(a,view.bird)-distance(b,view.bird));
+    const clearance = Math.max(34, view.spot.offsetWidth * .52 + 3);
+    const point = points.find(p => occupied.every(other => distance(p, other.eggPoint) >= clearance)) || points[0];
+    view.eggPoint = point;
+    view.eggSpot.style.left = point.x + '%';
+    view.eggSpot.style.top = point.y + '%';
   }
 
   function renderHens() {
     const liveIds = new Set(state.hens.map(hen => hen.id));
     for (const [id, view] of hens) {
       if (!liveIds.has(id)) {
+        flock.remove(id);
         view.spot.remove();
         view.eggSpot.remove();
         hens.delete(id);
@@ -142,6 +168,7 @@
       view.eggType = hen.egg;
       view.eggButton = null;
       if (hen.egg) {
+        placeEgg(view);
         const egg = element('button', 'egg-on-grass');
         egg.type = 'button';
         egg.setAttribute('aria-label', `捡起${hen.name}的${game.EGGS[hen.egg].label}`);
@@ -259,26 +286,28 @@
     $('sound-label').textContent = soundOn ? '音效开' : '音效关';
   }
 
-  $('feed-button').addEventListener('click', () => {
+  function scatterFeed(x, y) {
     const now = Date.now();
     sync(now);
-    const willEat = state.hens.filter(hen => hen.fedUntil <= now);
+    renderHens();
+    flock.scatter(x, y);
     const fed = game.feed(state, now);
     if (fed) {
       save();
-      for (const hen of willEat) {
-        const index = state.hens.indexOf(hen);
-        const [x, y] = yardSlots[index];
-        if (hens.has(hen.id)) animateHen(hens.get(hen.id).spot, 'peck');
-        for (let offset = -4; offset <= 4; offset += 4) effect('', x + offset, y - 2, 'seed');
-      }
       showTip(`${fed} 只小鸡吃饱了，下蛋会更快。`);
       chirp('feed');
     } else {
       const seconds = Math.max(1, Math.ceil((Math.min(...state.hens.map(hen => hen.fedUntil)) - now) / 1000));
-      showTip(`小鸡们还饱着，约 ${seconds} 秒后再来撒谷子。`);
+      showTip(`鸡群过来觅食了。再过 ${seconds} 秒可补充饱食。`);
     }
     render(now);
+  }
+  $('feed-button').addEventListener('click', () => scatterFeed());
+  $('scene').addEventListener('click', event => {
+    if (event.target.closest('button')) return;
+    const bounds = $('scene').getBoundingClientRect();
+    const y = 100 * (event.clientY - bounds.top) / bounds.height;
+    if (y >= 73) scatterFeed(100 * (event.clientX - bounds.left) / bounds.width, y);
   });
 
   $('collect-button').addEventListener('click', () => pickUp());
@@ -293,6 +322,15 @@
     chirp('hello');
   });
   $('help-button').addEventListener('click', () => $('help-dialog').showModal());
+  function watch(enabled) {
+    document.body.classList.toggle('watching', enabled);
+    $('watch-button').setAttribute('aria-pressed', String(enabled));
+    $('watch-button').textContent = enabled ? '退出静观' : '静观';
+  }
+  $('watch-button').onclick = () => watch(!document.body.classList.contains('watching'));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) watch(false);
+  });
   $('adopt-button').addEventListener('click', () => {
     $('adopt-form').reset();
     sync(Date.now());

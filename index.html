@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf5e9">
-  <meta name="description" content="一间慢节奏的像素鸡舍。撒一把谷子，等小鸡下蛋，把好看的鸡蛋收进图鉴。">
-  <title>早安，鸡舍！ · Morning Coop</title>
+  <meta name="theme-color" content="#101c23">
+  <meta name="description" content="接入近未来的硅谷果园，看鸡群散步、低头觅食，点草地撒一把谷子。">
+  <title>硅谷晨栖 · DAWN.EXE</title>
   <link rel="icon" type="image/png" href="./assets/orchard-white.png">
-  <link rel="stylesheet" href="./style.css?v=orchard2">
-  <script src="./game.js?v=orchard2" defer></script>
-  <script src="./app.js?v=orchard2" defer></script>
+  <link rel="stylesheet" href="./style.css?v=dawn3">
+  <script src="./game.js?v=dawn3" defer></script>
+  <script src="./flock.js?v=dawn3" defer></script>
+  <script src="./app.js?v=dawn3" defer></script>
 </head>
 <body>
   <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -29,11 +30,12 @@
 
   <header class="topbar">
     <div class="shell topbar-content">
-      <a class="brand" href="./index.html" aria-label="晨间鸡舍首页">
+      <a class="brand" href="./index.html" aria-label="硅谷晨栖首页">
         <span class="brand-mark"><img src="./assets/orchard-white.png" alt="" width="33" height="34"></span>
-        <span>Morning Coop</span>
+        <span>DAWN.EXE</span>
       </a>
       <nav class="header-tools" aria-label="游戏选项">
+        <button class="quiet-button" id="watch-button" type="button" aria-pressed="false">静观</button>
         <button class="quiet-button" id="help-button" type="button"><svg class="icon"><use href="#i-help"/></svg><span>玩法</span></button>
         <button class="quiet-button sound-button" id="sound-button" type="button" aria-pressed="false"><svg class="icon"><use id="sound-icon" href="#i-muted"/></svg><span id="sound-label">音效关</span></button>
       </nav>
@@ -44,13 +46,14 @@
     <div class="game-layout">
       <section class="panel farm" aria-labelledby="yard-title">
         <header class="panel-head farm-head">
-          <div class="panel-heading"><svg class="icon"><use href="#i-house"/></svg><h2 id="yard-title">杏园鸡舍</h2></div>
+          <div class="panel-heading"><svg class="icon"><use href="#i-house"/></svg><h2 id="yard-title">杏园观察窗</h2></div>
           <span class="hen-count"><img src="./assets/orchard-white.png" alt="" width="19" height="19"><span id="hen-count">3 / 8 只鸡</span></span>
         </header>
         <div class="scene" id="scene" aria-label="放养小院里的小鸡">
-          <img class="scenery" src="./assets/orchard.jpg" alt="" draggable="false" fetchpriority="high">
-          <div class="estate-title"><span lang="en">SANTA CLARA VALLEY</span><h1>早安，鸡舍！</h1><p>杏园 · 清晨放养</p></div>
+          <img class="scenery" src="./assets/valley-dawn.jpg" alt="" draggable="false" fetchpriority="high">
+          <div class="estate-title"><span lang="en">SANTA CLARA VALLEY</span><h1>硅谷晨栖</h1><p>远程放养 / 圣克拉拉谷</p></div>
           <span class="scene-weather"><svg class="icon"><use href="#i-sun"/></svg><span id="day-label">第 1 天</span></span>
+          <div id="grain-layer" aria-hidden="true"></div>
           <div id="flock" class="flock"></div>
           <div id="yard-eggs" class="yard-eggs"></div>
           <div id="effects" class="effects" aria-hidden="true"></div>
@@ -62,7 +65,7 @@
         </div>
         <div class="farm-foot">
           <p class="next-egg"><svg class="icon"><use href="#i-clock"/></svg><span id="next-egg">正在准备第一个鸡窝</span></p>
-          <p class="stage-tip" id="stage-tip" role="status">攒齐两色蛋，就能骑车去邻家。</p>
+          <p class="stage-tip" id="stage-tip" role="status">点一处草地，鸡群会来这里觅食。</p>
         </div>
       </section>
 
@@ -125,7 +128,7 @@
         <button class="quiet-button icon-button" type="button" data-close aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
       </header>
       <ol class="help-list">
-        <li><strong>撒谷子。</strong>小鸡吃饱后会更快下蛋，约 45 秒后可以再喂。</li>
+        <li><strong>撒谷子。</strong>点击草地或撒谷子按钮，小鸡会走过来低头啄食。每隔 45 秒可加快一次下蛋。放着不动，也能看它们在果园里走走停停。</li>
         <li><strong>捡鸡蛋。</strong>点草地上的蛋可以单捡，也可以一次收走所有蛋。每只鸡会保留一颗蛋，等你回来捡。</li>
         <li><strong>添个新伙伴。</strong>领养时可以选毛色和名字，小院最多住 8 只鸡。三站邻里骑行各解锁一个新品种。小院住满时可以轮换托养，名字和鸡蛋都会保留。</li>
       <li><strong>去邻居家。</strong>选一站，备齐两颗指定颜色的蛋。首次送达解锁该站鸡种，每次都能带回一包种子。</li><li><strong>种一畦草。</strong>三叶草 40 秒成熟，收割后缩短等待。荞麦 90 秒成熟，收获后下一颗新产的蛋是金蛋。</li></ol>
